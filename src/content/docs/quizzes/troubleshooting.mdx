@@ -1,0 +1,16 @@
+---
+title: "Quiz: Troubleshooting"
+description: "10 questions with answers and explanations: Boot problems, full disks, failed services and logs."
+sidebar:
+  order: 8
+  label: "Troubleshooting"
+---
+
+import Quiz from '../../../components/Quiz.astro';
+import { troubleshooting } from '../../../data/quizzes.mjs';
+
+Test yourself on **boot problems, full disks, failed services and logs.** Click an answer to check it. Every question explains *why* the answer is right.
+
+Need a refresher first? Read the [related guide](/troubleshooting/methodology/).
+
+<Quiz questions={troubleshooting} />

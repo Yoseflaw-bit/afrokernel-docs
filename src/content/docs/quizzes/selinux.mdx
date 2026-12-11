@@ -1,0 +1,16 @@
+---
+title: "Quiz: SELinux"
+description: "10 questions with answers and explanations: Modes, contexts, file labels, ports and booleans."
+sidebar:
+  order: 7
+  label: "SELinux"
+---
+
+import Quiz from '../../../components/Quiz.astro';
+import { selinux } from '../../../data/quizzes.mjs';
+
+Test yourself on **modes, contexts, file labels, ports and booleans.** Click an answer to check it. Every question explains *why* the answer is right.
+
+Need a refresher first? Read the [related guide](/troubleshooting/selinux-denials/).
+
+<Quiz questions={selinux} />

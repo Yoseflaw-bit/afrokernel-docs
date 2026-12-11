@@ -20,6 +20,7 @@ export default defineConfig({
         { label: 'Troubleshooting', items: [{ autogenerate: { directory: 'troubleshooting' } }] },
         { label: 'RHCSA Prep', items: [{ autogenerate: { directory: 'rhcsa' } }] },
         { label: 'Automation with Ansible', items: [{ autogenerate: { directory: 'ansible' } }] },
+        { label: 'Knowledge Quizzes', items: [{ autogenerate: { directory: 'quizzes' } }] },
         { label: 'For Developers', items: [{ autogenerate: { directory: 'developers' } }] },
         { label: 'Real Projects', items: [{ autogenerate: { directory: 'projects' } }] },
         { label: 'Reference', items: [{ autogenerate: { directory: 'reference' } }] },

@@ -1,0 +1,16 @@
+---
+title: "Quiz: Permissions and users"
+description: "10 questions with answers and explanations: rwx, chmod, users and groups, sudo, umask and ACLs."
+sidebar:
+  order: 3
+  label: "Permissions and users"
+---
+
+import Quiz from '../../../components/Quiz.astro';
+import { permissions } from '../../../data/quizzes.mjs';
+
+Test yourself on **rwx, chmod, users and groups, sudo, umask and ACLs.** Click an answer to check it. Every question explains *why* the answer is right.
+
+Need a refresher first? Read the [related guide](/getting-started/permissions-explained/).
+
+<Quiz questions={permissions} />
