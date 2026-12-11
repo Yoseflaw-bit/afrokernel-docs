@@ -7,6 +7,11 @@ pipeline {
         buildDiscarder(logRotator(numToKeepStr: '30'))
     }
 
+    triggers {
+        pollSCM('H/5 * * * *')      // build after every push
+        cron('H 6,18 * * *')         // refresh news headlines twice a day
+    }
+
     environment {
         DEPLOY_HOST = 'rhel10-lab01.ad.afrokernel.com'
         DEPLOY_USER = 'afrokernel-deploy'

@@ -1,0 +1,37 @@
+---
+import { FEEDS, fetchFeed } from '../lib/feeds.mjs';
+const results = await Promise.all(FEEDS.map((f) => fetchFeed(f, 5)));
+const updated = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+---
+<p class="news-updated">Headlines updated: {updated}</p>
+<div class="news-grid">
+  {results.map((r) => (
+    <section class="news-source">
+      <h3><a href={r.site} target="_blank" rel="noopener noreferrer">{r.name}</a></h3>
+      <p class="news-about">{r.about}</p>
+      {r.items.length > 0 ? (
+        <ul>
+          {r.items.map((i) => (
+            <li>
+              <a href={i.link} target="_blank" rel="noopener noreferrer">{i.title}</a>
+              {i.date && <span class="news-date"> · {i.date}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="news-about">Headlines are unavailable right now. <a href={r.site} target="_blank" rel="noopener noreferrer">Visit {r.name}</a>.</p>
+      )}
+    </section>
+  ))}
+</div>
+
+<style>
+  .news-updated { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+  .news-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .news-source { border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; padding: 1rem 1.25rem; margin: 0; }
+  .news-source h3 { margin: 0; }
+  .news-about { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); margin-top: 0.25rem; }
+  .news-source ul { padding-left: 1.1rem; margin-top: 0.5rem; }
+  .news-source li { margin: 0.4rem 0; }
+  .news-date { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); white-space: nowrap; }
+</style>

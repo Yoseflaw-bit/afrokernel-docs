@@ -14,6 +14,7 @@ export default defineConfig({
         { icon: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/' },
       ],
       sidebar: [
+        { label: 'Linux News', link: '/news/' },
         { label: 'Getting Started', items: [{ autogenerate: { directory: 'getting-started' } }] },
         { label: 'System Administration', items: [{ autogenerate: { directory: 'sysadmin' } }] },
         { label: 'Troubleshooting', items: [{ autogenerate: { directory: 'troubleshooting' } }] },

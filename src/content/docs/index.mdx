@@ -8,21 +8,22 @@ hero:
     - text: Start learning
       link: /getting-started/what-is-linux/
       icon: right-arrow
-    - text: Troubleshooting guides
-      link: /troubleshooting/methodology/
+    - text: Latest Linux news
+      link: /news/
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 ## Explore topics
 
 <CardGrid>
-  <Card title="Getting Started" icon="rocket">New to Linux? Start with the terminal, the filesystem and essential commands.</Card>
-  <Card title="System Administration" icon="setting">systemd, users, permissions, storage, networking, SELinux and firewalld.</Card>
-  <Card title="Troubleshooting" icon="warning">A calm, repeatable method for fixing boot, service, DNS, SELinux and disk problems.</Card>
-  <Card title="For Developers" icon="laptop">Shell scripting, SSH, git and the commands developers use every day.</Card>
-  <Card title="RHCSA Prep" icon="approve-check">Exam topics with hands-on practice tasks.</Card>
-  <Card title="Real Projects" icon="star">Step-by-step builds from a real home lab.</Card>
-  <Card title="Reference" icon="open-book">Cheat sheets and quick command lookups.</Card>
+  <LinkCard title="Getting Started" href="/getting-started/what-is-linux/" description="New to Linux? Start with the terminal, the filesystem and essential commands." />
+  <LinkCard title="System Administration" href="/sysadmin/systemd-services/" description="systemd, users, permissions, ACLs, containers and the Cockpit web console." />
+  <LinkCard title="Troubleshooting" href="/troubleshooting/methodology/" description="A calm, repeatable method for fixing boot, service, DNS, SELinux and disk problems." />
+  <LinkCard title="RHCSA Prep" href="/rhcsa/overview/" description="Ten study guides covering every exam objective, with practice tasks." />
+  <LinkCard title="For Developers" href="/developers/ssh-basics/" description="SSH, shell scripting and the commands developers use every day." />
+  <LinkCard title="Real Projects" href="/projects/home-lab-cloudflare-tunnel/" description="Step-by-step builds from a real home lab." />
+  <LinkCard title="Reference" href="/reference/essential-commands/" description="Cheat sheets and quick command lookups." />
+  <LinkCard title="Linux News" href="/news/" description="Latest headlines from LWN, kernel.org, Red Hat, Fedora, Ubuntu and more." />
 </CardGrid>
