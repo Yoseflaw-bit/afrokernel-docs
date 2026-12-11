@@ -2,25 +2,25 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
-// https://astro.build/config
 export default defineConfig({
-	integrations: [
-		starlight({
-			title: 'My Docs',
-			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/withastro/starlight' }],
-			sidebar: [
-				{
-					label: 'Guides',
-					items: [
-						// Each item here is one entry in the navigation menu.
-						{ label: 'Example Guide', slug: 'guides/example' },
-					],
-				},
-				{
-					label: 'Reference',
-					items: [{ autogenerate: { directory: 'reference' } }],
-				},
-			],
-		}),
-	],
+  site: 'https://afrokernel.com',
+  integrations: [
+    starlight({
+      title: 'AfroKernel',
+      description: 'Practical Linux administration guides, commands and projects. Free and open.',
+      customCss: ['./src/styles/custom.css'],
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/AfroKernel' },
+        { icon: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/' },
+      ],
+      sidebar: [
+        { label: 'Getting Started', items: [{ autogenerate: { directory: 'getting-started' } }] },
+        { label: 'System Administration', items: [{ autogenerate: { directory: 'sysadmin' } }] },
+        { label: 'For Developers', items: [{ autogenerate: { directory: 'developers' } }] },
+        { label: 'RHCSA Prep', items: [{ autogenerate: { directory: 'rhcsa' } }] },
+        { label: 'Real Projects', items: [{ autogenerate: { directory: 'projects' } }] },
+        { label: 'Reference', items: [{ autogenerate: { directory: 'reference' } }] },
+      ],
+    }),
+  ],
 });

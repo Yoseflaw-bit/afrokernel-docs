@@ -1,40 +1,27 @@
 ---
-title: Welcome to Starlight
-description: Get started building your docs site with Starlight.
-template: splash # Remove or comment out this line to display the site sidebar on this page.
+title: AfroKernel
+description: Practical Linux administration guides, commands and projects. Free and open.
+template: splash
 hero:
-  tagline: Congrats on setting up a new Starlight project!
-  image:
-    file: ../../assets/houston.webp
+  tagline: Practical Linux administration for sysadmins and developers. Real commands, real servers, explained simply.
   actions:
-    - text: Example Guide
-      link: /guides/example/
+    - text: Start learning
+      link: /getting-started/what-is-linux/
       icon: right-arrow
-    - text: Read the Starlight docs
-      link: https://starlight.astro.build
-      icon: external
+    - text: Real projects
+      link: /projects/home-lab-cloudflare-tunnel/
       variant: minimal
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
-## Next steps
+## Explore topics
 
-<CardGrid stagger>
-	<Card title="Update content" icon="pencil">
-		Edit `src/content/docs/index.mdx` to see this page change.
-	</Card>
-	<Card title="Change page layout" icon="document">
-		Delete `template: splash` in `src/content/docs/index.mdx` to display a
-		sidebar on this page.
-	</Card>
-	<Card title="Add new content" icon="add-document">
-		Add Markdown or MDX files to `src/content/docs` to create new pages.
-	</Card>
-	<Card title="Configure your site" icon="setting">
-		Edit your `sidebar` and other config in `astro.config.mjs`.
-	</Card>
-	<Card title="Read the docs" icon="open-book">
-		Learn more in [the Starlight Docs](https://starlight.astro.build/).
-	</Card>
+<CardGrid>
+  <Card title="Getting Started" icon="rocket">New to Linux? Start with the terminal, the filesystem and essential commands.</Card>
+  <Card title="System Administration" icon="setting">systemd, users, permissions, storage, networking, SELinux and firewalld.</Card>
+  <Card title="For Developers" icon="laptop">Shell scripting, SSH, git and the commands developers use every day.</Card>
+  <Card title="RHCSA Prep" icon="approve-check">Exam topics with hands-on practice tasks.</Card>
+  <Card title="Real Projects" icon="star">Step-by-step builds from a real home lab.</Card>
+  <Card title="Reference" icon="open-book">Cheat sheets and quick command lookups.</Card>
 </CardGrid>

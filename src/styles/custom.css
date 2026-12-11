@@ -1,0 +1,11 @@
+/* AfroKernel gold accent */
+:root {
+  --sl-color-accent-low: #3d3206;
+  --sl-color-accent: #e5b80b;
+  --sl-color-accent-high: #fde68a;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #fef3c7;
+  --sl-color-accent: #a16207;
+  --sl-color-accent-high: #422006;
+}
