@@ -30,6 +30,7 @@ export default defineConfig({
         { label: 'Operations', collapsed: true, items: [{ autogenerate: { directory: 'operations' } }] },
         { label: 'RHCSA Prep', collapsed: true, items: [{ autogenerate: { directory: 'rhcsa' } }] },
         { label: 'Automation with Ansible', collapsed: true, items: [{ autogenerate: { directory: 'ansible' } }] },
+        { label: 'DevOps', collapsed: true, items: [{ autogenerate: { directory: 'devops' } }] },
         { label: 'Knowledge Quizzes', collapsed: true, items: [{ autogenerate: { directory: 'quizzes' } }] },
         { label: 'Tools', collapsed: true, items: [{ autogenerate: { directory: 'tools' } }] },
         { label: 'For Developers', collapsed: true, items: [{ autogenerate: { directory: 'developers' } }] },
