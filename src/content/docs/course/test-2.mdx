@@ -1,0 +1,39 @@
+---
+title: "Test 2: Linux system administration"
+description: "40 questions with answers and explanations, plus a practical scenario. Covers chapters 5 to 8."
+sidebar:
+  order: 8.5
+  label: "Test 2: Linux system administration"
+---
+
+import Quiz from '../../../components/Quiz.astro';
+import { test2 } from '../../../data/tests.mjs';
+
+This test covers chapters [5](/course/ch05-transfer/), [6](/course/ch06-boot/), [7](/course/ch07-users/), [8](/course/ch08-networking/). It has two parts: **40 knowledge questions** and a **practical scenario** to do on your lab VM.
+
+**Pass mark: 80% (32 of 40).** If you score less, the explanation under each answer tells you what to review. Re-read that chapter, then take the test again. Use **Start again** to reset.
+
+## Part A: Knowledge questions
+
+<Quiz questions={test2} />
+
+## Part B: Practical scenario
+
+Do this on a lab VM, without looking at the solution. Then check your work with the commands you learned.
+
+A VM has several problems: it boots to a graphical target (servers should not); the `webteam` group's shared folder lets members delete each other's files and new files get the wrong group; user `carol` cannot log in because her password expired; and the server has the wrong gateway, so it cannot reach the internet. Fix everything, then archive `/etc` with ACLs and copy it to a second VM, verifying the checksum.
+
+<details>
+<summary>Show the solution outline</summary>
+
+- `systemctl set-default multi-user.target`
+- `chgrp webteam /srv/web; chmod 3770 /srv/web` (setgid + sticky)
+- `chage -l carol` then `passwd carol` and/or `chage -M 90 -d $(date +%F) carol`
+- `nmcli connection modify <con> ipv4.gateway <correct-ip>; nmcli connection up <con>`
+- `tar --acls -cpzf etc.tar.gz /etc; sha256sum etc.tar.gz > etc.sha256; scp etc.* vm2:; ssh vm2 sha256sum -c etc.sha256`
+
+There is often more than one correct way. If your result is right and survives a reboot, your answer is right.
+
+</details>
+
+[Back to the course overview](/course/overview/)

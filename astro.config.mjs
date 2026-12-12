@@ -23,6 +23,7 @@ export default defineConfig({
       ],
       sidebar: [
         { label: 'Linux News', link: '/news/' },
+        { label: 'Linux & DevOps Course', collapsed: true, items: [{ autogenerate: { directory: 'course' } }] },
         { label: 'Getting Started', collapsed: true, items: [{ autogenerate: { directory: 'getting-started' } }] },
         { label: 'System Administration', collapsed: true, items: [{ autogenerate: { directory: 'sysadmin' } }] },
         { label: 'Troubleshooting', collapsed: true, items: [{ autogenerate: { directory: 'troubleshooting' } }] },

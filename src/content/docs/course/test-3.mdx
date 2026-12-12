@@ -1,0 +1,39 @@
+---
+title: "Test 3: Linux core administration"
+description: "40 questions with answers and explanations, plus a practical scenario. Covers chapters 9 to 13."
+sidebar:
+  order: 13.5
+  label: "Test 3: Linux core administration"
+---
+
+import Quiz from '../../../components/Quiz.astro';
+import { test3 } from '../../../data/tests.mjs';
+
+This test covers chapters [9](/course/ch09-packages/), [10](/course/ch10-storage/), [11](/course/ch11-lvm/), [12](/course/ch12-scripting/), [13](/course/ch13-security/). It has two parts: **40 knowledge questions** and a **practical scenario** to do on your lab VM.
+
+**Pass mark: 80% (32 of 40).** If you score less, the explanation under each answer tells you what to review. Re-read that chapter, then take the test again. Use **Start again** to reset.
+
+## Part A: Knowledge questions
+
+<Quiz questions={test3} />
+
+## Part B: Practical scenario
+
+Do this on a lab VM, without looking at the solution. Then check your work with the commands you learned.
+
+Install software from a repository you configure; create LV `lvweb` (500 MiB) in a new VG on the spare disk, format it XFS and mount it at `/srv/web` by UUID; serve a web page from it with correct SELinux labels on port 8088; open the port permanently; write a script that archives `/srv/web` daily with logging, and schedule it.
+
+<details>
+<summary>Show the solution outline</summary>
+
+- Create a `.repo` file, then `dnf install httpd`
+- `pvcreate; vgcreate vgweb /dev/vdb; lvcreate -n lvweb -L 500M vgweb; mkfs.xfs`; fstab with `UUID=`; `mount -a`
+- `semanage fcontext -a -t httpd_sys_content_t '/srv/web(/.*)?'; restorecon -Rv /srv/web`
+- `semanage port -a -t http_port_t -p tcp 8088`; set `Listen 8088`; `firewall-cmd --permanent --add-port=8088/tcp --reload`
+- Script with `set -euo pipefail` and `logger`; a cron entry or systemd timer
+
+There is often more than one correct way. If your result is right and survives a reboot, your answer is right.
+
+</details>
+
+[Back to the course overview](/course/overview/)

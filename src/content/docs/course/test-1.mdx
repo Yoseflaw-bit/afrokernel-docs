@@ -1,0 +1,39 @@
+---
+title: "Test 1: Linux fundamentals"
+description: "40 questions with answers and explanations, plus a practical scenario. Covers chapters 1 to 4."
+sidebar:
+  order: 4.5
+  label: "Test 1: Linux fundamentals"
+---
+
+import Quiz from '../../../components/Quiz.astro';
+import { test1 } from '../../../data/tests.mjs';
+
+This test covers chapters [1](/course/ch01-vm/), [2](/course/ch02-intro-linux/), [3](/course/ch03-filesystem/), [4](/course/ch04-cli/). It has two parts: **40 knowledge questions** and a **practical scenario** to do on your lab VM.
+
+**Pass mark: 80% (32 of 40).** If you score less, the explanation under each answer tells you what to review. Re-read that chapter, then take the test again. Use **Start again** to reset.
+
+## Part A: Knowledge questions
+
+<Quiz questions={test1} />
+
+## Part B: Practical scenario
+
+Do this on a lab VM, without looking at the solution. Then check your work with the commands you learned.
+
+You receive a fresh VM. Without help: identify the kernel and distribution; create `~/lab/{docs,scripts}`; create `notes.txt` and both a hard and a symbolic link to it; save the 5 largest files in /var/log (by size) to `~/lab/biggest.txt`; and save all lines of /etc/passwd ending in `nologin` to `~/lab/nologin.txt`.
+
+<details>
+<summary>Show the solution outline</summary>
+
+- `uname -r; cat /etc/os-release`
+- `mkdir -p ~/lab/{docs,scripts}`
+- `ln notes.txt hard.txt; ln -s notes.txt soft.txt; ls -li`
+- `sudo du -a /var/log 2>/dev/null | sort -rn | head -5 > ~/lab/biggest.txt`
+- `grep 'nologin$' /etc/passwd > ~/lab/nologin.txt`
+
+There is often more than one correct way. If your result is right and survives a reboot, your answer is right.
+
+</details>
+
+[Back to the course overview](/course/overview/)

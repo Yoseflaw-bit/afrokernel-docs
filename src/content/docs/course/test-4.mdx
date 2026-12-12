@@ -1,0 +1,39 @@
+---
+title: "Test 4: Linux network services"
+description: "40 questions with answers and explanations, plus a practical scenario. Covers chapters 14 to 17."
+sidebar:
+  order: 17.5
+  label: "Test 4: Linux network services"
+---
+
+import Quiz from '../../../components/Quiz.astro';
+import { test4 } from '../../../data/tests.mjs';
+
+This test covers chapters [14](/course/ch14-time-logging/), [15](/course/ch15-nfs/), [16](/course/ch16-ssh/), [17](/course/ch17-apache/). It has two parts: **40 knowledge questions** and a **practical scenario** to do on your lab VM.
+
+**Pass mark: 80% (32 of 40).** If you score less, the explanation under each answer tells you what to review. Re-read that chapter, then take the test again. Use **Start again** to reset.
+
+## Part A: Knowledge questions
+
+<Quiz questions={test4} />
+
+## Part B: Practical scenario
+
+Do this on a lab VM, without looking at the solution. Then check your work with the commands you learned.
+
+Configure one server to provide: correct time from a given NTP server; persistent journal and log forwarding to a log host; key-only SSH with root login disabled; an NFS share for the lab network mounted on a client; and an HTTPS website (self-signed is fine) with HTTP redirected to HTTPS.
+
+<details>
+<summary>Show the solution outline</summary>
+
+- `/etc/chrony.conf` server line → `systemctl restart chronyd; chronyc sources`
+- `mkdir /var/log/journal`; rsyslog `*.* @@loghost:514`
+- Drop-in `01-hardening.conf`: `PermitRootLogin no`, `PasswordAuthentication no`; `sshd -t`; reload
+- `/etc/exports` + `exportfs -rav`; firewall `nfs`; client fstab with `_netdev`
+- `mod_ssl`, `openssl req -x509 ...`, `<VirtualHost *:443>` + `Redirect permanent` on :80; firewall `https`
+
+There is often more than one correct way. If your result is right and survives a reboot, your answer is right.
+
+</details>
+
+[Back to the course overview](/course/overview/)

@@ -1,0 +1,38 @@
+---
+title: "Test 6: Linux + DevOps comprehensive capstone"
+description: "40 questions with answers and explanations, plus a practical scenario. Covers the whole course."
+sidebar:
+  order: 25.5
+  label: "Test 6: Linux + DevOps comprehensive capstone"
+---
+
+import Quiz from '../../../components/Quiz.astro';
+import { test6 } from '../../../data/tests.mjs';
+
+This test covers all 25 chapters. It has two parts: **40 knowledge questions** and a **practical scenario** to do on your lab VM.
+
+**Pass mark: 80% (32 of 40).** If you score less, the explanation under each answer tells you what to review. Re-read that chapter, then take the test again. Use **Start again** to reset.
+
+## Part A: Knowledge questions
+
+<Quiz questions={test6} />
+
+## Part B: Practical scenario
+
+Do this on a lab VM, without looking at the solution. Then check your work with the commands you learned.
+
+Starting from a clean Linux environment, build and operate a production-style application: configure and harden the OS (users, SSH, firewall, SELinux); automate server configuration with Ansible; store infrastructure and application code in Git; containerise the app with a Dockerfile; build, test and deploy it with a Jenkins pipeline; provision supporting infrastructure with Terraform; add monitoring, logging and a backup strategy; scan for vulnerabilities and protect secrets; then troubleshoot a simulated failure.
+
+<details>
+<summary>Show the solution outline</summary>
+
+- Deliver: Git repository, Ansible playbooks, Terraform configuration, Dockerfile, Jenkinsfile
+- A running deployment, plus an architecture diagram
+- A security checklist (hardening, least privilege, scan results, secrets handling)
+- A troubleshooting report (timeline, root cause, fix) and an operations runbook
+
+There is often more than one correct way. If your result is right and survives a reboot, your answer is right.
+
+</details>
+
+[Back to the course overview](/course/overview/)

@@ -11,12 +11,23 @@ hero:
     - text: Start learning
       link: /getting-started/what-is-linux/
       icon: right-arrow
+    - text: Take the free course
+      link: /course/overview/
+      icon: open-book
+      variant: secondary
     - text: Latest Linux news
       link: /news/
       variant: minimal
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+## Free Linux & DevOps course
+
+<CardGrid>
+  <LinkCard title="Linux & DevOps course" href="/course/overview/" description="25 chapters in 6 parts, from your first VM to Kubernetes. Hands-on labs and checks in every chapter." />
+  <LinkCard title="6 course tests" href="/course/test-1/" description="240 questions with explanations, plus a practical scenario at the end of each part." />
+</CardGrid>
 
 ## Learn Linux administration
 

@@ -1,0 +1,39 @@
+---
+title: "Test 5: Linux enterprise administration"
+description: "40 questions with answers and explanations, plus a practical scenario. Covers chapters 18 to 20."
+sidebar:
+  order: 20.5
+  label: "Test 5: Linux enterprise administration"
+---
+
+import Quiz from '../../../components/Quiz.astro';
+import { test5 } from '../../../data/tests.mjs';
+
+This test covers chapters [18](/course/ch18-dns/), [19](/course/ch19-automation/), [20](/course/ch20-operations/). It has two parts: **40 knowledge questions** and a **practical scenario** to do on your lab VM.
+
+**Pass mark: 80% (32 of 40).** If you score less, the explanation under each answer tells you what to review. Re-read that chapter, then take the test again. Use **Start again** to reset.
+
+## Part A: Knowledge questions
+
+<Quiz questions={test5} />
+
+## Part B: Practical scenario
+
+Do this on a lab VM, without looking at the solution. Then check your work with the commands you learned.
+
+A server is slow and insecure. Find the resource bottleneck and the process causing it; disable two unnecessary listening services; enforce a 14-character password minimum and account lockout; configure a primary DNS zone for `lab.example.com` with a forward and a reverse record; and write an Ansible playbook that applies your hardening to two more servers. Back up `/etc` and prove you can restore one file.
+
+<details>
+<summary>Show the solution outline</summary>
+
+- `uptime; vmstat 1 5; top` (P/M); `iostat -xz`
+- `ss -lntup`; `systemctl disable --now <svc>`
+- `pwquality.conf minlen = 14`; `authselect enable-feature with-faillock`
+- BIND zones + `named-checkzone`; serial bump; `dig @server` and `dig -x`
+- Playbook with `lineinfile`/`service` tasks; run twice → `changed=0`; `tar` backup + `sha256sum` + test restore
+
+There is often more than one correct way. If your result is right and survives a reboot, your answer is right.
+
+</details>
+
+[Back to the course overview](/course/overview/)
