@@ -15,21 +15,36 @@ hero:
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-## Explore topics
+## Learn Linux administration
 
 <CardGrid>
-  <LinkCard title="Getting Started" href="/getting-started/what-is-linux/" description="New to Linux? Start with the terminal, the filesystem and essential commands." />
-  <LinkCard title="System Administration" href="/sysadmin/systemd-services/" description="systemd, logging, ACLs, containers and the Cockpit web console." />
-  <LinkCard title="Troubleshooting" href="/troubleshooting/methodology/" description="A calm, repeatable method for fixing boot, service, DNS, SELinux and disk problems." />
+  <LinkCard title="Getting Started" href="/getting-started/what-is-linux/" description="New to Linux? Build a VM, then learn the terminal, the filesystem and essential commands." />
+  <LinkCard title="System Administration" href="/sysadmin/systemd-services/" description="systemd, logging, networking, firewalld, storage, ACLs, containers and Cockpit." />
   <LinkCard title="Servers & Services" href="/services/apache/" description="Apache, HTTPS certificates, DNS with BIND, NFS and Samba, and SSH hardening." />
   <LinkCard title="Operations" href="/operations/performance-monitoring/" description="Performance monitoring, hardening, backups and server migration." />
+  <LinkCard title="Troubleshooting" href="/troubleshooting/methodology/" description="A calm, repeatable method for fixing boot, service, DNS, SELinux and disk problems." />
+  <LinkCard title="For Developers" href="/developers/ssh-basics/" description="SSH, bash scripting and the commands developers use every day." />
+</CardGrid>
+
+## Certify and practise
+
+<CardGrid>
   <LinkCard title="RHCSA Prep" href="/rhcsa/overview/" description="Ten study guides covering every exam objective, with practice tasks." />
   <LinkCard title="Automation with Ansible" href="/ansible/introduction/" description="From your first ad hoc command to roles, Vault and real admin recipes." />
   <LinkCard title="Knowledge Quizzes" href="/quizzes/overview/" description="90 questions with instant answers and explanations. Test what you learned." />
+  <LinkCard title="Real Projects" href="/projects/home-lab-cloudflare-tunnel/" description="Step-by-step builds from a real home lab." />
+</CardGrid>
+
+## Tools
+
+<CardGrid>
   <LinkCard title="Permissions calculator" href="/tools/permissions-calculator/" description="Convert chmod numbers and rwx letters, with plain-English meanings and umask." />
   <LinkCard title="Cron job builder" href="/tools/cron-builder/" description="Build cron schedules, read them in plain English and see the next run times." />
-  <LinkCard title="For Developers" href="/developers/ssh-basics/" description="SSH, shell scripting and the commands developers use every day." />
-  <LinkCard title="Real Projects" href="/projects/home-lab-cloudflare-tunnel/" description="Step-by-step builds from a real home lab." />
-  <LinkCard title="Reference" href="/reference/essential-commands/" description="Cheat sheets and quick command lookups." />
-  <LinkCard title="Linux News" href="/news/" description="Latest headlines from LWN, kernel.org, Red Hat, Fedora, Ubuntu and more." />
+  <LinkCard title="Command cheat sheet" href="/reference/essential-commands/" description="The Linux commands you will use every day, on one page." />
+</CardGrid>
+
+## Stay current
+
+<CardGrid>
+  <LinkCard title="Linux News" href="/news/" description="Latest headlines from LWN, kernel.org, Red Hat, Fedora, Ubuntu and more, refreshed twice a day." />
 </CardGrid>
