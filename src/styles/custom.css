@@ -25,3 +25,13 @@ body .hero.hero {
   height: 2.4rem;
   width: auto;
 }
+
+/* Vertical YouTube Shorts embeds */
+.sl-markdown-content iframe.yt-short {
+  width: 315px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  display: block;
+}
