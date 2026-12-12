@@ -21,6 +21,8 @@ export default defineConfig({
         { label: 'Getting Started', items: [{ autogenerate: { directory: 'getting-started' } }] },
         { label: 'System Administration', items: [{ autogenerate: { directory: 'sysadmin' } }] },
         { label: 'Troubleshooting', items: [{ autogenerate: { directory: 'troubleshooting' } }] },
+        { label: 'Servers & Services', items: [{ autogenerate: { directory: 'services' } }] },
+        { label: 'Operations', items: [{ autogenerate: { directory: 'operations' } }] },
         { label: 'RHCSA Prep', items: [{ autogenerate: { directory: 'rhcsa' } }] },
         { label: 'Automation with Ansible', items: [{ autogenerate: { directory: 'ansible' } }] },
         { label: 'Knowledge Quizzes', items: [{ autogenerate: { directory: 'quizzes' } }] },
