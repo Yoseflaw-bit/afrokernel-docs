@@ -5,6 +5,11 @@ sidebar:
   order: 1
 ---
 
+<iframe width="315" height="560" src="https://www.youtube-nocookie.com/embed/TebCNn8KFx8" title="What is Linux? Explained in 60 seconds" frameborder="0" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+*Prefer video? Watch this 60-second Short, then read the full guide below.*
+
+
 Linux is an operating system, like Windows or macOS. It runs most of the world's web servers, cloud platforms, Android phones and supercomputers.
 
 ## Kernel vs distribution
