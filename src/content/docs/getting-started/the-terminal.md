@@ -5,6 +5,11 @@ sidebar:
   order: 2
 ---
 
+<iframe class="yt-short" width="315" height="560" src="https://www.youtube-nocookie.com/embed/XwQ6H48tqsM" title="Most servers have no screen. Here's how they're controlled" frameborder="0" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+*Prefer video? Watch this 36-second Short, then read the full guide below.*
+
+
 The **terminal** is a text window where you type instructions for the computer. The program that reads those instructions is called the **shell** (on most Linux systems it is `bash`).
 
 Think of it like texting the computer: you send one clear message, it replies, and you send the next one.
