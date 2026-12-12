@@ -9,3 +9,19 @@
   --sl-color-accent: #a16207;
   --sl-color-accent-high: #422006;
 }
+
+/* Homepage hero: less empty space above the title */
+body .hero.hero {
+  padding-block: 2rem 1rem;
+}
+@media (min-width: 50rem) {
+  body .hero.hero {
+    padding-block: 3rem 1.5rem;
+  }
+}
+
+/* Header logo size */
+.site-title img {
+  height: 2.4rem;
+  width: auto;
+}

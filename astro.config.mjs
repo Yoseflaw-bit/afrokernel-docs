@@ -8,6 +8,11 @@ export default defineConfig({
     starlight({
       title: 'AfroKernel',
       description: 'Practical Linux administration guides, commands and projects. Free and open.',
+      logo: {
+        src: './src/assets/afrokernel-logo.svg',
+        alt: 'AfroKernel logo: a penguin with an afro',
+      },
+      favicon: '/favicon.svg',
       customCss: ['./src/styles/custom.css'],
       components: {
         Footer: './src/components/Footer.astro',
