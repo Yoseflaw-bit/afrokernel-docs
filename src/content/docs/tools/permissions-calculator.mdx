@@ -1,0 +1,29 @@
+---
+title: Linux permissions calculator
+description: Convert between chmod numbers and rwx letters, see exactly what each setting allows, and work out umask results.
+sidebar:
+  order: 1
+  label: Permissions calculator
+---
+
+import PermissionsCalculator from '../../../components/PermissionsCalculator.astro';
+
+Tick the boxes, type a number like `750`, or pick a common mode. The calculator shows what `ls -l` will display, the exact `chmod` commands, and what each person can actually do.
+
+<PermissionsCalculator />
+
+## Quick reference
+
+| Number | Letters | Typical use |
+|---|---|---|
+| `644` | `rw-r--r--` | Normal files: owner edits, everyone reads |
+| `600` | `rw-------` | Private files: SSH keys, secrets |
+| `755` | `rwxr-xr-x` | Programs and public directories |
+| `700` | `rwx------` | Private directories, such as `~/.ssh` |
+| `750` | `rwxr-x---` | Team directories: owner full, group read and enter |
+| `2770` | `rwxrws---` | Shared team folder: new files keep the group |
+| `1777` | `rwxrwxrwt` | Shared scratch space like `/tmp` |
+
+In `ls -l`, a lowercase `s` or `t` means the special bit **and** execute are both set. An uppercase `S` or `T` means the special bit is set **without** execute, which is usually a mistake.
+
+Learn more: [Permissions, explained simply](/getting-started/permissions-explained/) · [ACLs](/sysadmin/acls/) · [Quiz: Permissions and users](/quizzes/permissions-and-users/)

@@ -1,0 +1,211 @@
+---
+// Interactive chmod calculator: checkboxes <-> octal <-> symbolic, special bits, umask.
+const classes = [
+  { key: 'u', label: 'Owner (user)' },
+  { key: 'g', label: 'Group' },
+  { key: 'o', label: 'Others' },
+];
+const perms = [
+  { key: 'r', label: 'Read', value: 4 },
+  { key: 'w', label: 'Write', value: 2 },
+  { key: 'x', label: 'Execute', value: 1 },
+];
+const presets = ['644', '755', '600', '700', '640', '750', '775', '2770', '1777'];
+---
+<div class="ak-tool not-content" data-perm-calc>
+  <div class="ak-row">
+    <label class="ak-field">
+      <span>Octal mode</span>
+      <input type="text" inputmode="numeric" maxlength="4" value="644" data-octal aria-describedby="octal-help" />
+    </label>
+    <fieldset class="ak-field ak-type">
+      <legend>Applies to a</legend>
+      <label><input type="radio" name="ak-kind" value="file" checked data-kind /> File</label>
+      <label><input type="radio" name="ak-kind" value="dir" data-kind /> Directory</label>
+    </fieldset>
+  </div>
+  <p id="octal-help" class="ak-hint">Type 3 digits (e.g. 750) or 4 digits with special bits (e.g. 2770), or tick the boxes.</p>
+  <p class="ak-error" data-error hidden></p>
+
+  <table class="ak-grid">
+    <thead>
+      <tr><th></th>{perms.map((p) => <th>{p.label} <span class="ak-dim">({p.key} = {p.value})</span></th>)}<th>Digit</th></tr>
+    </thead>
+    <tbody>
+      {classes.map((c) => (
+        <tr>
+          <th scope="row">{c.label}</th>
+          {perms.map((p) => (
+            <td><input type="checkbox" data-bit={`${c.key}${p.key}`} aria-label={`${c.label}: ${p.label}`} /></td>
+          ))}
+          <td class="ak-digit" data-digit={c.key}>0</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <fieldset class="ak-special">
+    <legend>Special bits</legend>
+    <label><input type="checkbox" data-special="4" /> setuid (4): runs as the file's owner</label>
+    <label><input type="checkbox" data-special="2" /> setgid (2): on a directory, new files inherit its group</label>
+    <label><input type="checkbox" data-special="1" /> sticky (1): on a directory, users can delete only their own files</label>
+  </fieldset>
+
+  <div class="ak-presets" role="group" aria-label="Common modes">
+    <span>Common:</span>
+    {presets.map((p) => <button type="button" data-preset={p}>{p}</button>)}
+  </div>
+
+  <div class="ak-out">
+    <div><span class="ak-label">ls -l shows</span><code data-symbolic>-rw-r--r--</code></div>
+    <div><span class="ak-label">chmod (numeric)</span><code data-cmd-num>chmod 644 file</code><button type="button" class="ak-copy" data-copy="data-cmd-num">Copy</button></div>
+    <div><span class="ak-label">chmod (symbolic)</span><code data-cmd-sym>chmod u=rw,g=r,o=r file</code><button type="button" class="ak-copy" data-copy="data-cmd-sym">Copy</button></div>
+  </div>
+  <ul class="ak-explain" data-explain aria-live="polite"></ul>
+
+  <details class="ak-umask">
+    <summary>umask calculator: what permissions will NEW files get?</summary>
+    <label class="ak-field"><span>umask</span><input type="text" inputmode="numeric" maxlength="4" value="0022" data-umask /></label>
+    <p data-umask-out></p>
+  </details>
+</div>
+
+<script>
+  const WORDS = { r: 'read', w: 'write', x: 'execute' };
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const octal = $('[data-octal]');
+    const err = $('[data-error]');
+    const bits = Array.from(root.querySelectorAll('[data-bit]'));
+    const specials = Array.from(root.querySelectorAll('[data-special]'));
+    const kinds = Array.from(root.querySelectorAll('[data-kind]'));
+
+    const isDir = () => kinds.find((k) => k.checked)?.value === 'dir';
+    const digitOf = (c) => ['r', 'w', 'x'].reduce((n, p, i) => n + (root.querySelector(`[data-bit="${c}${p}"]`).checked ? [4, 2, 1][i] : 0), 0);
+    const specialVal = () => specials.reduce((n, s) => n + (s.checked ? Number(s.dataset.special) : 0), 0);
+
+    function symbolic() {
+      const sp = specialVal();
+      let s = isDir() ? 'd' : '-';
+      ['u', 'g', 'o'].forEach((c) => {
+        const has = (p) => root.querySelector(`[data-bit="${c}${p}"]`).checked;
+        s += has('r') ? 'r' : '-';
+        s += has('w') ? 'w' : '-';
+        const x = has('x');
+        if (c === 'u' && sp & 4) s += x ? 's' : 'S';
+        else if (c === 'g' && sp & 2) s += x ? 's' : 'S';
+        else if (c === 'o' && sp & 1) s += x ? 't' : 'T';
+        else s += x ? 'x' : '-';
+      });
+      return s;
+    }
+
+    function render(fromOctal) {
+      const d = ['u', 'g', 'o'].map(digitOf);
+      ['u', 'g', 'o'].forEach((c, i) => ($(`[data-digit="${c}"]`).textContent = String(d[i])));
+      const sp = specialVal();
+      const mode = (sp ? String(sp) : '') + d.join('');
+      if (!fromOctal) octal.value = mode;
+      const target = isDir() ? 'directory' : 'file';
+      $('[data-symbolic]').textContent = symbolic();
+      $('[data-cmd-num]').textContent = `chmod ${mode} ${target}`;
+      const sym = ['u', 'g', 'o'].map((c) => {
+        let p = ['r', 'w', 'x'].filter((b) => root.querySelector(`[data-bit="${c}${b}"]`).checked).join('');
+        if (c === 'u' && sp & 4) p += 's';
+        if (c === 'g' && sp & 2) p += 's';
+        if (c === 'o' && sp & 1) p += 't';
+        return `${c}=${p}`;
+      }).join(',');
+      $('[data-cmd-sym]').textContent = `chmod ${sym} ${target}`;
+
+      const names = { u: 'The owner', g: 'Group members', o: 'Everyone else' };
+      const dirMeaning = { r: 'list the names inside', w: 'create, rename and delete files inside', x: 'enter it (cd) and reach files by name' };
+      const fileMeaning = { r: 'read it', w: 'change it', x: 'run it as a program' };
+      const items = ['u', 'g', 'o'].map((c) => {
+        const can = ['r', 'w', 'x'].filter((b) => root.querySelector(`[data-bit="${c}${b}"]`).checked);
+        const m = isDir() ? dirMeaning : fileMeaning;
+        return `<li><strong>${names[c]}</strong> ${can.length ? 'can ' + can.map((b) => m[b]).join(', ') : 'has no access'}.</li>`;
+      });
+      if (sp & 4) items.push('<li><strong>setuid</strong>: the program runs with the <em>owner\'s</em> privileges. Use rarely and carefully.</li>');
+      if (sp & 2) items.push(isDir() ? '<li><strong>setgid</strong>: new files created inside belong to this directory\'s group.</li>' : '<li><strong>setgid</strong>: the program runs with the file\'s group privileges.</li>');
+      if (sp & 1) items.push(isDir() ? '<li><strong>sticky</strong>: users can delete only their own files (like /tmp).</li>' : '<li><strong>sticky</strong>: has no effect on regular files on Linux.</li>');
+      if (digitOf('o') & 2) items.push('<li class="ak-warn">⚠ Others can write: anyone on the system can modify this. Is that intended?</li>');
+      $('[data-explain]').innerHTML = items.join('');
+    }
+
+    function applyOctal(v) {
+      if (!/^[0-7]{3,4}$/.test(v)) {
+        err.hidden = false;
+        err.textContent = 'Use 3 or 4 digits, each from 0 to 7.';
+        return;
+      }
+      err.hidden = true;
+      const full = v.length === 4 ? v : '0' + v;
+      const sp = Number(full[0]);
+      specials.forEach((s) => (s.checked = (sp & Number(s.dataset.special)) !== 0));
+      ['u', 'g', 'o'].forEach((c, i) => {
+        const n = Number(full[i + 1]);
+        root.querySelector(`[data-bit="${c}r"]`).checked = (n & 4) !== 0;
+        root.querySelector(`[data-bit="${c}w"]`).checked = (n & 2) !== 0;
+        root.querySelector(`[data-bit="${c}x"]`).checked = (n & 1) !== 0;
+      });
+      render(true);
+    }
+
+    octal.addEventListener('input', () => applyOctal(octal.value.trim()));
+    [...bits, ...specials, ...kinds].forEach((el) => el.addEventListener('change', () => { err.hidden = true; render(false); }));
+    root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { octal.value = b.dataset.preset; applyOctal(b.dataset.preset); }));
+    root.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+      const text = $(`[${b.dataset.copy}]`).textContent;
+      try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Select & copy'; }
+      setTimeout(() => (b.textContent = 'Copy'), 1500);
+    }));
+
+    const umask = $('[data-umask]');
+    const umaskOut = $('[data-umask-out]');
+    const toSym = (n) => ['r', 'w', 'x'].map((p, i) => (n & [4, 2, 1][i] ? p : '-')).join('');
+    function renderUmask() {
+      const v = umask.value.trim();
+      if (!/^[0-7]{3,4}$/.test(v)) { umaskOut.textContent = 'Use 3 or 4 digits, each from 0 to 7 (e.g. 0022).'; return; }
+      const m = v.slice(-3).split('').map(Number);
+      const f = m.map((d) => 6 & ~d);
+      const dd = m.map((d) => 7 & ~d);
+      umaskOut.innerHTML = `New <strong>files</strong>: <code>${f.join('')}</code> (<code>-${f.map(toSym).join('')}</code>) &nbsp;·&nbsp; new <strong>directories</strong>: <code>${dd.join('')}</code> (<code>d${dd.map(toSym).join('')}</code>). Files start from 666 and directories from 777; the umask removes bits.`;
+    }
+    umask.addEventListener('input', renderUmask);
+
+    applyOctal(octal.value);
+    renderUmask();
+  }
+  document.querySelectorAll('[data-perm-calc]').forEach(setup);
+</script>
+
+<style>
+  .ak-tool { border: 1px solid var(--sl-color-gray-5); border-radius: 0.75rem; padding: 1.25rem; margin-top: 1.5rem; display: grid; gap: 1rem; }
+  .ak-row { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-end; }
+  .ak-field { display: grid; gap: 0.3rem; font-size: var(--sl-text-sm); border: 0; padding: 0; margin: 0; }
+  .ak-field span, .ak-field legend { font-weight: 600; color: var(--sl-color-white); }
+  .ak-field input[type='text'] { font: 600 1.4rem var(--sl-font-mono, monospace); width: 7ch; padding: 0.3rem 0.6rem; border-radius: 0.4rem; border: 1px solid var(--sl-color-gray-4); background: var(--sl-color-bg); color: var(--sl-color-white); }
+  .ak-type { display: flex; gap: 1rem; align-items: center; }
+  .ak-type legend { margin-bottom: 0.3rem; }
+  .ak-hint, .ak-dim { color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); margin: 0; }
+  .ak-error { color: var(--sl-color-red); font-weight: 600; margin: 0; }
+  .ak-grid { width: 100%; border-collapse: collapse; text-align: center; }
+  .ak-grid th, .ak-grid td { padding: 0.5rem; border-bottom: 1px solid var(--sl-color-gray-6); }
+  .ak-grid tbody th { text-align: left; }
+  .ak-grid input { width: 1.2rem; height: 1.2rem; accent-color: var(--sl-color-accent); }
+  .ak-digit { font: 700 1.2rem var(--sl-font-mono, monospace); color: var(--sl-color-accent); }
+  .ak-special { border: 1px solid var(--sl-color-gray-6); border-radius: 0.5rem; padding: 0.6rem 0.9rem; display: grid; gap: 0.3rem; font-size: var(--sl-text-sm); }
+  .ak-special legend { font-weight: 600; padding: 0 0.3rem; }
+  .ak-presets { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: var(--sl-text-sm); }
+  .ak-presets button, .ak-copy { font: 600 var(--sl-text-sm) var(--sl-font-mono, monospace); cursor: pointer; padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid var(--sl-color-gray-4); background: var(--sl-color-bg); color: var(--sl-color-gray-1); }
+  .ak-presets button:hover, .ak-copy:hover { border-color: var(--sl-color-accent); color: var(--sl-color-accent); }
+  .ak-out { display: grid; gap: 0.5rem; background: var(--sl-color-gray-7, var(--sl-color-gray-6)); padding: 0.9rem 1rem; border-radius: 0.5rem; }
+  .ak-out > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .ak-label { min-width: 9.5rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+  .ak-out code { font-size: 1.05rem; }
+  .ak-explain { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; }
+  .ak-warn { color: var(--sl-color-orange, var(--sl-color-red)); }
+  .ak-umask summary { cursor: pointer; font-weight: 600; color: var(--sl-color-accent); }
+  .ak-umask .ak-field { margin-top: 0.75rem; }
+</style>

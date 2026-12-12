@@ -9,6 +9,9 @@ export default defineConfig({
       title: 'AfroKernel',
       description: 'Practical Linux administration guides, commands and projects. Free and open.',
       customCss: ['./src/styles/custom.css'],
+      components: {
+        Footer: './src/components/Footer.astro',
+      },
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/AfroKernel' },
         { icon: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/' },
@@ -21,6 +24,7 @@ export default defineConfig({
         { label: 'RHCSA Prep', items: [{ autogenerate: { directory: 'rhcsa' } }] },
         { label: 'Automation with Ansible', items: [{ autogenerate: { directory: 'ansible' } }] },
         { label: 'Knowledge Quizzes', items: [{ autogenerate: { directory: 'quizzes' } }] },
+        { label: 'Tools', items: [{ autogenerate: { directory: 'tools' } }] },
         { label: 'For Developers', items: [{ autogenerate: { directory: 'developers' } }] },
         { label: 'Real Projects', items: [{ autogenerate: { directory: 'projects' } }] },
         { label: 'Reference', items: [{ autogenerate: { directory: 'reference' } }] },

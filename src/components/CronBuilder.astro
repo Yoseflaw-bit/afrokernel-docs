@@ -1,0 +1,146 @@
+---
+// Interactive cron expression builder and explainer. Logic lives in src/lib/cron.js.
+const fields = [
+  { key: 'minute', label: 'Minute', hint: '0-59' },
+  { key: 'hour', label: 'Hour', hint: '0-23' },
+  { key: 'dom', label: 'Day of month', hint: '1-31' },
+  { key: 'month', label: 'Month', hint: '1-12 or JAN-DEC' },
+  { key: 'dow', label: 'Day of week', hint: '0-7 or SUN-SAT' },
+];
+const presets = [
+  ['*/5 * * * *', 'Every 5 minutes'],
+  ['0 * * * *', 'Hourly'],
+  ['30 2 * * *', 'Daily at 02:30'],
+  ['30 8 * * 1-5', 'Weekdays 08:30'],
+  ['0 3 * * 0', 'Sundays 03:00'],
+  ['0 0 1 * *', 'Monthly, 1st'],
+  ['0 9,17 * * *', '09:00 and 17:00'],
+  ['@reboot', 'At boot'],
+];
+---
+<div class="ak-tool not-content" data-cron>
+  <label class="ak-field ak-expr">
+    <span>Cron expression</span>
+    <input type="text" value="30 2 * * *" spellcheck="false" autocomplete="off" data-expr />
+  </label>
+  <div class="ak-fields">
+    {fields.map((f) => (
+      <label class="ak-field">
+        <span>{f.label}</span>
+        <input type="text" spellcheck="false" data-field={f.key} />
+        <small>{f.hint}</small>
+      </label>
+    ))}
+  </div>
+  <div class="ak-presets" role="group" aria-label="Common schedules">
+    <span>Examples:</span>
+    {presets.map(([expr, label]) => <button type="button" data-preset={expr}>{label}</button>)}
+  </div>
+
+  <p class="ak-error" data-error hidden></p>
+  <p class="ak-desc" data-desc aria-live="polite"></p>
+
+  <div class="ak-cols">
+    <div>
+      <h4>Next 5 runs <span class="ak-dim">(your local time)</span></h4>
+      <ol class="ak-runs" data-runs></ol>
+    </div>
+    <div class="ak-cmd">
+      <label class="ak-field"><span>Command to run</span><input type="text" value="/usr/local/bin/backup.sh" data-command /></label>
+      <label class="ak-field"><span>User (for /etc/cron.d)</span><input type="text" value="root" data-user /></label>
+    </div>
+  </div>
+
+  <div class="ak-out">
+    <div><span class="ak-label">crontab -e line</span><code data-line-user></code><button type="button" class="ak-copy" data-copy="data-line-user">Copy</button></div>
+    <div><span class="ak-label">/etc/cron.d/ line</span><code data-line-sys></code><button type="button" class="ak-copy" data-copy="data-line-sys">Copy</button></div>
+    <div><span class="ak-label">systemd OnCalendar=</span><code data-oncal></code><button type="button" class="ak-copy" data-copy="data-oncal">Copy</button></div>
+    <p class="ak-dim" data-oncal-note></p>
+  </div>
+</div>
+
+<script>
+  import { parse, describe, nextRuns, toOnCalendar } from '../lib/cron.js';
+
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const expr = $('[data-expr]');
+    const fieldInputs = Array.from(root.querySelectorAll('[data-field]'));
+    const fmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+    function render(fromFields) {
+      if (fromFields) expr.value = fieldInputs.map((i) => i.value.trim() || '*').join(' ');
+      const err = $('[data-error]');
+      let p;
+      try {
+        p = parse(expr.value);
+        err.hidden = true;
+        expr.removeAttribute('aria-invalid');
+      } catch (e) {
+        err.hidden = false;
+        err.textContent = e.message;
+        expr.setAttribute('aria-invalid', 'true');
+        return;
+      }
+      if (!fromFields) {
+        const parts = p.reboot ? ['', '', '', '', ''] : p.raw;
+        fieldInputs.forEach((i, n) => (i.value = parts[n]));
+      }
+      fieldInputs.forEach((i) => (i.disabled = !!p.reboot));
+      $('[data-desc]').textContent = describe(p);
+
+      const runs = nextRuns(p, 5);
+      $('[data-runs]').innerHTML = p.reboot
+        ? '<li>Runs only when the system starts.</li>'
+        : runs.length ? runs.map((d) => `<li>${fmt.format(d)}</li>`).join('') : '<li>This schedule never runs. Check the date (e.g. 30 February).</li>';
+
+      const cmd = $('[data-command]').value.trim() || '/path/to/command';
+      const user = $('[data-user]').value.trim() || 'root';
+      const sched = p.reboot ? '@reboot' : p.raw.join(' ');
+      $('[data-line-user]').textContent = `${sched} ${cmd}`;
+      $('[data-line-sys]').textContent = `${sched} ${user} ${cmd}`;
+      const oc = toOnCalendar(p);
+      $('[data-oncal]').textContent = oc.value ? `OnCalendar=${oc.value}` : 'not directly convertible';
+      $('[data-oncal-note]').textContent = oc.value ? `Check it with: systemd-analyze calendar "${oc.value}"` : oc.note;
+    }
+
+    expr.addEventListener('input', () => render(false));
+    fieldInputs.forEach((i) => i.addEventListener('input', () => render(true)));
+    $('[data-command]').addEventListener('input', () => render(false));
+    $('[data-user]').addEventListener('input', () => render(false));
+    root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { expr.value = b.dataset.preset; render(false); }));
+    root.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+      const text = $(`[${b.dataset.copy}]`).textContent;
+      try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Select & copy'; }
+      setTimeout(() => (b.textContent = 'Copy'), 1500);
+    }));
+    render(false);
+  }
+  document.querySelectorAll('[data-cron]').forEach(setup);
+</script>
+
+<style>
+  .ak-tool { border: 1px solid var(--sl-color-gray-5); border-radius: 0.75rem; padding: 1.25rem; margin-top: 1.5rem; display: grid; gap: 1rem; }
+  .ak-field { display: grid; gap: 0.3rem; font-size: var(--sl-text-sm); }
+  .ak-field span { font-weight: 600; color: var(--sl-color-white); }
+  .ak-field small { color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); }
+  .ak-field input { font: 1rem var(--sl-font-mono, monospace); padding: 0.35rem 0.6rem; border-radius: 0.4rem; border: 1px solid var(--sl-color-gray-4); background: var(--sl-color-bg); color: var(--sl-color-white); min-width: 0; }
+  .ak-field input:disabled { opacity: 0.5; }
+  .ak-expr input { font-size: 1.5rem; font-weight: 600; }
+  .ak-expr input[aria-invalid='true'] { border-color: var(--sl-color-red); }
+  .ak-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.75rem; }
+  .ak-presets { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: var(--sl-text-sm); }
+  .ak-presets button, .ak-copy { font: 600 var(--sl-text-sm) inherit; cursor: pointer; padding: 0.25rem 0.7rem; border-radius: 999px; border: 1px solid var(--sl-color-gray-4); background: var(--sl-color-bg); color: var(--sl-color-gray-1); }
+  .ak-presets button:hover, .ak-copy:hover { border-color: var(--sl-color-accent); color: var(--sl-color-accent); }
+  .ak-error { color: var(--sl-color-red); font-weight: 600; margin: 0; }
+  .ak-desc { font-size: 1.25rem; font-weight: 600; color: var(--sl-color-accent-high); background: var(--sl-color-accent-low); padding: 0.75rem 1rem; border-radius: 0.5rem; margin: 0; }
+  .ak-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem; }
+  .ak-cols h4 { margin: 0 0 0.4rem; font-size: var(--sl-text-base); }
+  .ak-runs { margin: 0; padding-left: 1.3rem; font-family: var(--sl-font-mono, monospace); font-size: var(--sl-text-sm); display: grid; gap: 0.2rem; }
+  .ak-cmd { display: grid; gap: 0.75rem; align-content: start; }
+  .ak-out { display: grid; gap: 0.5rem; background: var(--sl-color-gray-7, var(--sl-color-gray-6)); padding: 0.9rem 1rem; border-radius: 0.5rem; }
+  .ak-out > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .ak-out p { margin: 0; }
+  .ak-label { min-width: 10rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+  .ak-dim { color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); font-weight: 400; }
+</style>

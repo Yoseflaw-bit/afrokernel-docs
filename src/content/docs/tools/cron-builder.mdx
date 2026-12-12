@@ -1,0 +1,47 @@
+---
+title: Cron job builder
+description: Build and check cron schedules, read them in plain English, see the next run times, and get the systemd timer equivalent.
+sidebar:
+  order: 2
+  label: Cron job builder
+---
+
+import CronBuilder from '../../../components/CronBuilder.astro';
+
+Type a cron expression, edit the five fields, or start from an example. You will see what the schedule means in plain English, the **next five times it will run**, and ready-to-paste lines for `crontab -e`, `/etc/cron.d/` and a systemd timer.
+
+<CronBuilder />
+
+## The five fields
+
+```
+┌───────────── minute        (0-59)
+│ ┌─────────── hour          (0-23)
+│ │ ┌───────── day of month  (1-31)
+│ │ │ ┌─────── month         (1-12 or JAN-DEC)
+│ │ │ │ ┌───── day of week   (0-7 or SUN-SAT; 0 and 7 are both Sunday)
+│ │ │ │ │
+* * * * *  command
+```
+
+| Symbol | Meaning | Example |
+|---|---|---|
+| `*` | Every value | `*` in hour = every hour |
+| `,` | A list | `1,15` = the 1st and the 15th |
+| `-` | A range | `1-5` = Monday through Friday |
+| `/` | A step | `*/10` in minute = every 10 minutes |
+
+Special strings: `@reboot`, `@hourly`, `@daily`, `@weekly`, `@monthly`, `@yearly`.
+
+:::caution[The day-of-month / day-of-week trap]
+If you restrict **both** day fields, cron runs when **either** matches. `0 12 15 * MON` runs on the 15th **and** on every Monday, not only on Mondays that fall on the 15th.
+:::
+
+## Good habits
+
+- Use **full paths** for commands and files. Cron runs with a minimal `PATH`.
+- Send output somewhere useful: `/usr/local/bin/backup.sh >> /var/log/backup.log 2>&1`.
+- Check cron's own log when a job does not run: `sudo journalctl -u crond --since today` (on Ubuntu the service is called `cron`).
+- For jobs that must catch up after downtime, consider a [systemd timer](/rhcsa/deploy-maintain/) with `Persistent=true`.
+
+Learn more: [Deploying and maintaining systems (RHCSA)](/rhcsa/deploy-maintain/) · [Quiz: Processes, services and logs](/quizzes/processes-and-services/)

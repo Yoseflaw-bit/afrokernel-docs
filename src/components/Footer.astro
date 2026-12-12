@@ -1,0 +1,22 @@
+---
+// Extends Starlight's default footer with copyright and "Powered by AfroKernel" on every page.
+import Default from '@astrojs/starlight/components/Footer.astro';
+const year = new Date().getFullYear();
+---
+<Default><slot /></Default>
+<div class="ak-footer">
+  <p class="ak-footer-main">
+    © {year} AfroKernel · <a href="/copyright/">Copyright, terms &amp; privacy</a> · <a href="/tools/permissions-calculator/">Tools</a> · <a href="/quizzes/overview/">Quizzes</a>
+  </p>
+  <p class="ak-powered">Powered by <strong>AfroKernel</strong>: practical Linux, explained simply.</p>
+  <p class="ak-tm">Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries. Red Hat®, RHEL®, Fedora® and Ansible® are trademarks of Red Hat, Inc. AfroKernel is independent and is not affiliated with or endorsed by Red Hat.</p>
+</div>
+
+<style>
+  .ak-footer { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--sl-color-gray-6); text-align: center; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+  .ak-footer p { margin: 0.35rem 0; }
+  .ak-footer a { color: var(--sl-color-gray-2); }
+  .ak-footer a:hover { color: var(--sl-color-accent); }
+  .ak-powered strong { color: var(--sl-color-accent); }
+  .ak-tm { font-size: var(--sl-text-xs); max-width: 48rem; margin-inline: auto !important; }
+</style>
