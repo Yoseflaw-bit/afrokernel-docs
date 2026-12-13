@@ -5,6 +5,11 @@ sidebar:
   order: 4
 ---
 
+<iframe class="yt-short" width="315" height="560" src="https://www.youtube-nocookie.com/embed/pQD0ayfzy-k" title="Linux has no recycle bin" frameborder="0" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+*Prefer video? Watch this 28-second Short, then read the full guide below.*
+
+
 ## Create
 
 ```bash

@@ -5,6 +5,11 @@ sidebar:
   order: 3
 ---
 
+<iframe class="yt-short" width="315" height="560" src="https://www.youtube-nocookie.com/embed/_sSizHmrqlA" title="In Linux, even your keyboard is a file" frameborder="0" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+*Prefer video? Watch this 34-second Short, then read the full guide below.*
+
+
 Windows has drive letters (`C:\`, `D:\`). Linux has **one tree** that starts at `/` (called "root"). Extra disks, USB sticks and network shares are attached as branches somewhere in that tree.
 
 ```
