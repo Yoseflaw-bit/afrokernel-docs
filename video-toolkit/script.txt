@@ -1,0 +1,13 @@
+Most servers on the internet have no screen. [[slnc 150]] No mouse. [[slnc 150]] No desktop. [[slnc 300]]
+So how does anyone control them? [[slnc 400]]
+With this. [[slnc 250]] The terminal. [[slnc 400]]
+You type a command, [[slnc 100]] press Enter, [[slnc 100]] and Linux does it. [[slnc 350]]
+Who am I: [[slnc 100]] your username. [[slnc 300]]
+P W D: [[slnc 100]] where you are. [[slnc 300]]
+L S: [[slnc 100]] what's in here. [[slnc 300]]
+C D: [[slnc 100]] move somewhere else. [[slnc 400]]
+Four commands, and you can already find your way around any Linux server on Earth. [[slnc 400]]
+But here's the real power. [[slnc 300]]
+One line can move a thousand files. [[slnc 300]]
+With a mouse? [[slnc 150]] That's a thousand drags. [[slnc 400]]
+That's why every sys admin learns the terminal first. [[slnc 150]] Because...
