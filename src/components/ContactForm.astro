@@ -1,0 +1,125 @@
+---
+// Contact form for the AfroKernel Starlight site.
+// Put this file in src/components/ContactForm.astro, then in any .mdx page:
+//
+//   import ContactForm from '../../components/ContactForm.astro';
+//
+//   <ContactForm />
+//
+// (Adjust the ../../ to match where your page sits under src/content/docs/.)
+---
+
+<form class="ak-contact" method="post" action="/api/contact" novalidate>
+  <div class="ak-field">
+    <label for="ak-name">Name</label>
+    <input id="ak-name" name="name" type="text" required maxlength="100" autocomplete="name" />
+    <p class="ak-error" id="ak-name-error" aria-live="polite"></p>
+  </div>
+
+  <div class="ak-field">
+    <label for="ak-email">Email</label>
+    <input id="ak-email" name="email" type="email" required maxlength="254" autocomplete="email" />
+    <p class="ak-error" id="ak-email-error" aria-live="polite"></p>
+  </div>
+
+  <div class="ak-field">
+    <label for="ak-message">Message</label>
+    <textarea id="ak-message" name="message" required maxlength="5000" rows="6"></textarea>
+    <p class="ak-error" id="ak-message-error" aria-live="polite"></p>
+  </div>
+
+  <!-- Honeypot: hidden from people and screen readers. Bots fill it in. -->
+  <div class="ak-hp" aria-hidden="true">
+    <label for="ak-website">Leave this empty</label>
+    <input id="ak-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <button type="submit">Send message</button>
+  <p class="ak-status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('form.ak-contact');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('.ak-status')!;
+    const button = form.querySelector<HTMLButtonElement>('button')!;
+    const fields = ['name', 'email', 'message'];
+
+    const setStatus = (text: string, kind: 'ok' | 'err' | '') => {
+      status.textContent = text; // textContent, never innerHTML
+      status.dataset.kind = kind;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      for (const f of fields) {
+        form.querySelector(`#ak-${f}-error`)!.textContent = '';
+        form.querySelector(`#ak-${f}`)!.removeAttribute('aria-invalid');
+      }
+      setStatus('Sending…', '');
+      button.disabled = true;
+
+      const data = Object.fromEntries(new FormData(form));
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const body = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          form.reset();
+          setStatus('Thank you! Your message has been sent.', 'ok');
+        } else if (res.status === 400 && body.errors) {
+          for (const [f, msg] of Object.entries(body.errors)) {
+            const el = form.querySelector(`#ak-${f}-error`);
+            if (el) el.textContent = String(msg);
+            form.querySelector(`#ak-${f}`)?.setAttribute('aria-invalid', 'true');
+          }
+          setStatus('Please fix the fields marked above.', 'err');
+        } else if (res.status === 429) {
+          setStatus('Too many messages. Please try again later.', 'err');
+        } else {
+          setStatus('Sorry, something went wrong. Please try again later.', 'err');
+        }
+      } catch {
+        setStatus('Network error. Please check your connection and try again.', 'err');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .ak-contact { display: grid; gap: 1rem; max-width: 36rem; }
+  .ak-field { display: grid; gap: 0.25rem; }
+  .ak-field label { font-weight: 600; }
+  .ak-contact input,
+  .ak-contact textarea {
+    font: inherit;
+    padding: 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.25rem;
+    background: var(--sl-color-black);
+    color: var(--sl-color-white);
+  }
+  .ak-contact [aria-invalid='true'] { border-color: var(--sl-color-red, #d33); }
+  .ak-error { margin: 0; color: var(--sl-color-red, #d33); font-size: 0.875rem; min-height: 1em; }
+  .ak-contact button {
+    justify-self: start;
+    font: inherit;
+    padding: 0.5rem 1.25rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+    cursor: pointer;
+  }
+  .ak-contact button:disabled { opacity: 0.6; cursor: wait; }
+  .ak-status[data-kind='ok'] { color: var(--sl-color-green, #2a7); }
+  .ak-status[data-kind='err'] { color: var(--sl-color-red, #d33); }
+  /* Off-screen, not display:none, which some bots skip. */
+  .ak-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+</style>
