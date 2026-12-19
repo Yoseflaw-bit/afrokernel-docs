@@ -34,9 +34,18 @@
     <input id="ak-website" name="website" type="text" tabindex="-1" autocomplete="off" />
   </div>
 
+  <!-- Cloudflare Turnstile bot check. The site key is public. The widget adds
+       a hidden "cf-turnstile-response" field with the token to this form. -->
+  <div class="ak-field">
+    <div class="cf-turnstile" data-sitekey="0x4AAAAAAG26OLowJjdeC_lz"></div>
+    <p class="ak-error" id="ak-turnstile-error" aria-live="polite"></p>
+  </div>
+
   <button type="submit">Send message</button>
   <p class="ak-status" role="status" aria-live="polite"></p>
 </form>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <script>
   const form = document.querySelector<HTMLFormElement>('form.ak-contact');
@@ -56,6 +65,7 @@
         form.querySelector(`#ak-${f}-error`)!.textContent = '';
         form.querySelector(`#ak-${f}`)!.removeAttribute('aria-invalid');
       }
+      form.querySelector('#ak-turnstile-error')!.textContent = '';
       setStatus('Sending…', '');
       button.disabled = true;
 
@@ -86,6 +96,9 @@
       } catch {
         setStatus('Network error. Please check your connection and try again.', 'err');
       } finally {
+        // Each token works only once, so get a new one after every submit.
+        // Does nothing if Cloudflare's script was blocked or didn't load.
+        (window as any).turnstile?.reset();
         button.disabled = false;
       }
     });
