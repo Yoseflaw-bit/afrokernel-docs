@@ -20,55 +20,56 @@ hero:
       variant: minimal
 ---
 
-import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { CardGrid } from '@astrojs/starlight/components';
+import ChipCard from '../../components/ChipCard.astro';
 
 ## Free Linux & DevOps course
 
 <CardGrid>
-  <LinkCard title="Linux & DevOps course" href="/course/overview/" description="25 chapters in 6 parts, from your first VM to Kubernetes. Hands-on labs and checks in every chapter." />
-  <LinkCard title="6 course tests" href="/course/test-1/" description="240 questions with explanations, plus a practical scenario at the end of each part." />
+  <ChipCard featured code="AK-01 · COURSE" title="Linux & DevOps course" href="/course/overview/" description="25 chapters in 6 parts, from your first VM to Kubernetes. Hands-on labs and checks in every chapter." />
+  <ChipCard featured code="AK-02 · TESTS" title="6 course tests" href="/course/test-1/" description="240 questions with explanations, plus a practical scenario at the end of each part." />
 </CardGrid>
 
 ## Learn Linux administration
 
 <CardGrid>
-  <LinkCard title="Getting Started" href="/getting-started/what-is-linux/" description="New to Linux? Build a VM, then learn the terminal, the filesystem and essential commands." />
-  <LinkCard title="System Administration" href="/sysadmin/systemd-services/" description="systemd, logging, networking, firewalld, storage, ACLs, containers and Cockpit." />
-  <LinkCard title="Servers & Services" href="/services/apache/" description="Apache, HTTPS certificates, DNS with BIND, NFS and Samba, and SSH hardening." />
-  <LinkCard title="Operations" href="/operations/performance-monitoring/" description="Performance monitoring, hardening, backups and server migration." />
-  <LinkCard title="Troubleshooting" href="/troubleshooting/methodology/" description="A calm, repeatable method for fixing boot, service, DNS, SELinux and disk problems." />
-  <LinkCard title="For Developers" href="/developers/ssh-basics/" description="SSH, bash scripting and the commands developers use every day." />
+  <ChipCard title="Getting Started" href="/getting-started/what-is-linux/" description="New to Linux? Build a VM, then learn the terminal, the filesystem and essential commands." />
+  <ChipCard title="System Administration" href="/sysadmin/systemd-services/" description="systemd, logging, networking, firewalld, storage, ACLs, containers and Cockpit." />
+  <ChipCard title="Servers & Services" href="/services/apache/" description="Apache, HTTPS certificates, DNS with BIND, NFS and Samba, and SSH hardening." />
+  <ChipCard title="Operations" href="/operations/performance-monitoring/" description="Performance monitoring, hardening, backups and server migration." />
+  <ChipCard title="Troubleshooting" href="/troubleshooting/methodology/" description="A calm, repeatable method for fixing boot, service, DNS, SELinux and disk problems." />
+  <ChipCard title="For Developers" href="/developers/ssh-basics/" description="SSH, bash scripting and the commands developers use every day." />
 </CardGrid>
 
 ## DevOps
 
 <CardGrid>
-  <LinkCard title="What is DevOps?" href="/devops/what-is-devops/" description="Culture, the delivery pipeline, DORA metrics, and a learning path." />
-  <LinkCard title="Git and CI/CD" href="/devops/git/" description="Version control, then Jenkins pipelines, using afrokernel.com's real pipeline as the example." />
-  <LinkCard title="Docker and Kubernetes" href="/devops/docker/" description="Build and run containers, then orchestrate them with Kubernetes." />
-  <LinkCard title="Terraform and Cloud" href="/devops/terraform/" description="Infrastructure as Code with Terraform or OpenTofu, and cloud fundamentals." />
-  <LinkCard title="Monitoring and DevSecOps" href="/devops/monitoring/" description="Prometheus and Grafana, security scanning, and reliability engineering." />
+  <ChipCard title="What is DevOps?" href="/devops/what-is-devops/" description="Culture, the delivery pipeline, DORA metrics, and a learning path." />
+  <ChipCard title="Git and CI/CD" href="/devops/git/" description="Version control, then Jenkins pipelines, using afrokernel.com's real pipeline as the example." />
+  <ChipCard title="Docker and Kubernetes" href="/devops/docker/" description="Build and run containers, then orchestrate them with Kubernetes." />
+  <ChipCard title="Terraform and Cloud" href="/devops/terraform/" description="Infrastructure as Code with Terraform or OpenTofu, and cloud fundamentals." />
+  <ChipCard title="Monitoring and DevSecOps" href="/devops/monitoring/" description="Prometheus and Grafana, security scanning, and reliability engineering." />
 </CardGrid>
 
 ## Certify and practise
 
 <CardGrid>
-  <LinkCard title="RHCSA Prep" href="/rhcsa/overview/" description="Ten study guides covering every exam objective, with practice tasks." />
-  <LinkCard title="Automation with Ansible" href="/ansible/introduction/" description="From your first ad hoc command to roles, Vault and real admin recipes." />
-  <LinkCard title="Knowledge Quizzes" href="/quizzes/overview/" description="90 questions with instant answers and explanations. Test what you learned." />
-  <LinkCard title="Real Projects" href="/projects/home-lab-cloudflare-tunnel/" description="Step-by-step builds from a real home lab." />
+  <ChipCard title="RHCSA Prep" href="/rhcsa/overview/" description="Ten study guides covering every exam objective, with practice tasks." />
+  <ChipCard title="Automation with Ansible" href="/ansible/introduction/" description="From your first ad hoc command to roles, Vault and real admin recipes." />
+  <ChipCard title="Knowledge Quizzes" href="/quizzes/overview/" description="90 questions with instant answers and explanations. Test what you learned." />
+  <ChipCard title="Real Projects" href="/projects/home-lab-cloudflare-tunnel/" description="Step-by-step builds from a real home lab." />
 </CardGrid>
 
 ## Tools
 
 <CardGrid>
-  <LinkCard title="Permissions calculator" href="/tools/permissions-calculator/" description="Convert chmod numbers and rwx letters, with plain-English meanings and umask." />
-  <LinkCard title="Cron job builder" href="/tools/cron-builder/" description="Build cron schedules, read them in plain English and see the next run times." />
-  <LinkCard title="Command cheat sheet" href="/reference/essential-commands/" description="The Linux commands you will use every day, on one page." />
+  <ChipCard title="Permissions calculator" href="/tools/permissions-calculator/" description="Convert chmod numbers and rwx letters, with plain-English meanings and umask." />
+  <ChipCard title="Cron job builder" href="/tools/cron-builder/" description="Build cron schedules, read them in plain English and see the next run times." />
+  <ChipCard title="Command cheat sheet" href="/reference/essential-commands/" description="The Linux commands you will use every day, on one page." />
 </CardGrid>
 
 ## Stay current
 
 <CardGrid>
-  <LinkCard title="Linux News" href="/news/" description="Latest headlines from LWN, kernel.org, Red Hat, Fedora, Ubuntu and more, refreshed twice a day." />
+  <ChipCard title="Linux News" href="/news/" description="Latest headlines from LWN, kernel.org, Red Hat, Fedora, Ubuntu and more, refreshed twice a day." />
 </CardGrid>
