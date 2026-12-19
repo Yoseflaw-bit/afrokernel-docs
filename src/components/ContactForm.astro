@@ -93,33 +93,64 @@
 </script>
 
 <style>
-  .ak-contact { display: grid; gap: 1rem; max-width: 36rem; }
-  .ak-field { display: grid; gap: 0.25rem; }
-  .ak-field label { font-weight: 600; }
+  .ak-contact {
+    display: grid; gap: 1.25rem; max-width: 38rem;
+    padding: 2rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 1rem;
+    background: var(--sl-color-gray-6);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+  .ak-field { display: grid; gap: 0.4rem; }
+  .ak-field label { font-weight: 600; font-size: 0.95rem; }
   .ak-contact input,
   .ak-contact textarea {
     font: inherit;
-    padding: 0.5rem;
+    padding: 0.75rem 1rem;
     border: 1px solid var(--sl-color-gray-5);
-    border-radius: 0.25rem;
+    border-radius: 0.75rem;
     background: var(--sl-color-black);
     color: var(--sl-color-white);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ak-contact textarea { min-height: 9rem; resize: vertical; }
+  .ak-contact input:hover,
+  .ak-contact textarea:hover { border-color: var(--sl-color-gray-4); }
+  .ak-contact input:focus,
+  .ak-contact textarea:focus {
+    outline: none;
+    border-color: var(--sl-color-accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sl-color-accent) 25%, transparent);
   }
   .ak-contact [aria-invalid='true'] { border-color: var(--sl-color-red, #d33); }
+  .ak-contact [aria-invalid='true']:focus {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sl-color-red, #d33) 25%, transparent);
+  }
   .ak-error { margin: 0; color: var(--sl-color-red, #d33); font-size: 0.875rem; min-height: 1em; }
   .ak-contact button {
     justify-self: start;
-    font: inherit;
-    padding: 0.5rem 1.25rem;
+    font: inherit; font-weight: 600;
+    padding: 0.75rem 1.75rem;
     border: 0;
-    border-radius: 0.25rem;
+    border-radius: 999px;
     background: var(--sl-color-accent);
     color: var(--sl-color-black);
     cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
   }
+  .ak-contact button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--sl-color-accent) 35%, transparent);
+  }
+  .ak-contact button:active:not(:disabled) { transform: translateY(0); }
+  .ak-contact button:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 3px; }
   .ak-contact button:disabled { opacity: 0.6; cursor: wait; }
   .ak-status[data-kind='ok'] { color: var(--sl-color-green, #2a7); }
   .ak-status[data-kind='err'] { color: var(--sl-color-red, #d33); }
   /* Off-screen, not display:none, which some bots skip. */
   .ak-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  @media (max-width: 40rem) { .ak-contact { padding: 1.25rem; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ak-contact * { transition: none !important; transform: none !important; }
+  }
 </style>
