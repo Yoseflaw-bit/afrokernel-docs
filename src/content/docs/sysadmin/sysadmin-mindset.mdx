@@ -1,0 +1,277 @@
+---
+title: The sysadmin mindset
+description: Nine habits that make a good Linux administrator, plus the emergency skills you should be able to do from memory. With real examples from the AfroKernel home lab.
+sidebar:
+  order: 0
+---
+import { Aside } from '@astrojs/starlight/components';
+
+Commands change from one distribution to the next. The habits behind good system administration don't. This page covers nine of them, then the hands-on skills you should be able to do without searching the internet, because in an emergency you may not have the internet.
+
+Every example comes from running afrokernel.com: a Rocky Linux 10 server, nginx, a Jenkins pipeline, a Cloudflare Tunnel and a small Python contact app.
+
+## The nine habits at a glance
+
+| Habit | In one line |
+| --- | --- |
+| Automate | If you do it twice, script it. If it runs on a schedule, give it a timer. |
+| Document | If it isn't written down, it will be forgotten, usually by you. |
+| Communicate | Say what you'll change, when, and what to do if it breaks. |
+| Know your resources | CPU, memory, disk, network, money, time and people. |
+| Know your users | Different people need different things from the same server. |
+| Know the purpose | Every server exists for a reason. Protect that reason first. |
+| Security first | Think about security before the change, not after the incident. |
+| Plan ahead | Small signs today become big jobs next month. |
+| Expect the unexpected | Keep backups, spare capacity and an undo plan for everything. |
+
+## 1. Automate
+
+Most administrators look after more systems than they have hours for. Automation is how you keep up, and it makes your results the same every time, which manual work never is.
+
+Good candidates are tasks that repeat: checking disk space, running backups, collecting performance data, creating user accounts, deploying a website.
+
+On modern RHEL-family systems you have three schedulers:
+
+| Tool | Use it for | Example |
+| --- | --- | --- |
+| systemd timer | Recurring jobs on servers (logged in the journal, can catch up after downtime) | The nightly contact database backup at 02:30 |
+| cron | Recurring jobs, the classic way; still everywhere | `0 3 * * * /usr/local/bin/cleanup.sh` |
+| at | A one-time job at a set time | `echo "systemctl restart nginx" \| at 23:00` |
+
+A real example: the AfroKernel contact database is backed up by a systemd timer.
+
+```ini
+# /etc/systemd/system/afrokernel-contact-backup.timer
+[Timer]
+OnCalendar=*-*-* 02:30
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+`Persistent=true` means: if the server was off at 02:30, run the backup as soon as it starts again. List your timers with `systemctl list-timers`.
+
+A simple disk space check you can schedule the same way:
+
+```bash
+#!/bin/bash
+# Warn when any filesystem is more than 85% full.
+df -h --output=pcent,target -x tmpfs -x devtmpfs | tail -n +2 | while read -r pct mount; do
+  [ "${pct%\%}" -gt 85 ] && logger -t diskcheck "WARNING: $mount is $pct full"
+done
+```
+
+Which language? Bash is best for gluing commands together (`grep`, `sed`, `awk`). Python is better once a script needs real logic, data or tests. The AfroKernel contact app is Python; its backup job is Bash.
+
+## 2. Document
+
+The three classic excuses all fail:
+
+- **"I'll write it up later."** Later never comes, and every day you wait you forget more.
+- **"I'll remember it."** You'll remember half of it, and not know which half is missing.
+- **"If it's only in my head, I'm irreplaceable."** It works the other way. Nobody can cover for you, nobody can take over your old job, so you can't move up. And when something breaks while you're away, your missing notes become the problem.
+
+What to write down:
+
+| Type | What it is | AfroKernel example |
+| --- | --- | --- |
+| Procedures | Step-by-step instructions for a task | "Add email alerts to an existing server" in the contact app README |
+| Changes | What changed, when, why, and how to undo it | The upgrade guide for the contact form, 18 December 2026 |
+| Policies | The rules: who gets what, and how requests are handled | Who may read contact messages, and when they are deleted |
+| Rebuild guide | Everything needed to rebuild the platform from nothing | The full platform rebuild guide |
+
+For changes to a config file, a short note at the top is often enough. Each entry needs who, when and why:
+
+```nginx
+# YG, 2026-12-18: raised client_max_body_size from 16k to 24k
+#   so long Amharic messages still fit with the Turnstile token.
+```
+
+Even better, keep config and scripts in Git. Then `git log` is your change history, with the reason in every commit message.
+
+<Aside type="tip">
+Write the document while you do the work, not after. Paste each command and its result as you go. Tidying it up later takes minutes; remembering it later can take hours.
+</Aside>
+
+## 3. Communicate
+
+Changes that seem tiny to you can confuse the people who depend on the system. Tell them three times:
+
+1. **Before:** what will change, when (with time zones if people are spread out), why, how long it takes, what they will notice, and who to contact.
+2. **Just before:** a short reminder. "This happens tonight." Answer any questions people asked.
+3. **After:** what was done, and the real result, especially if it didn't go to plan, and what happens next.
+
+Use words your users understand. They care that the form will be offline for ten minutes, not which Python package you upgraded.
+
+A short example, written for students of a training site:
+
+> **Contact form maintenance on Saturday**
+> On Saturday 9 January from 10:00 to 10:30 (New York time), the contact form will be unavailable while we add a new spam filter. Messages sent before or after work as normal. If something seems wrong afterwards, email us directly.
+
+## 4. Know your resources
+
+Administration is mostly balancing what you have against what people need. Some resources are obvious; others are easy to forget.
+
+| Obvious | Easy to forget |
+| --- | --- |
+| CPU and memory (`top`, `free -h`) | Time: backup windows, maintenance windows |
+| Disk space (`df -h`, `lsblk`) | People: colleagues, vendors, the person who built it originally |
+| Network bandwidth (`ip -s link`) | Knowledge: documentation, old tickets, Git history |
+| Budget | Free plans and their limits (Cloudflare, Gmail, GitHub) |
+
+Keep a simple, current inventory: which servers exist, what each one does, its IP address, and how to log in. Knowing things that are no longer true is worse than not knowing, so update the inventory every time something changes.
+
+## 5. Know your users
+
+"Users" just means the people who use the systems you look after. A student reading a guide needs fast pages and a working contact form. A developer pushing to Git needs Jenkins to build and deploy reliably. Same server, very different needs. Ask them what they rely on before you change it.
+
+## 6. Know the purpose
+
+Ask one question about every system: **what is it for?** The answer tells you what to protect first, when maintenance is safe, and which problems matter most.
+
+For afrokernel.com the purpose is teaching Linux and DevOps and bringing in tutoring students. So the guides and the contact form matter most, quiet hours are the best time for maintenance, and anything that loses a student's message is a serious problem.
+
+## 7. Security first
+
+Think about security before every change, not after an incident. For each system, ask:
+
+- What could attack it, from outside and from inside?
+- What data is on it, and how valuable or private is it?
+- Who needs access, how often, and with which rights?
+
+Don't assume every threat comes from outside. A colleague's careless password, or an old account nobody removed, is just as dangerous.
+
+**Social engineering** skips the technology and targets people. Someone calls, sounds urgent and important, and asks for "just a quick password reset." The defence is a clear rule written in advance, for example "we never give out passwords by phone or chat," and a team that knows the rule.
+
+Built-in RHEL tools that help:
+
+| Tool | What it does | Try it |
+| --- | --- | --- |
+| Permissions | Read, write, execute for owner, group and others | `ls -l /etc/shadow` |
+| ACLs | Extra, fine-grained rights for one user or group | `setfacl -m u:student:r report.txt` then `getfacl report.txt` |
+| setuid/setgid | Programs that run with their owner's rights; audit them | `find / -perm -4000 -type f 2>/dev/null` |
+| SELinux | Limits what each service may do, even as root | `getenforce`, `ls -Z /var/www` |
+| PAM | Pluggable login rules: password strength, lockouts | `/etc/security/pwquality.conf` |
+| The journal | Who did what and when | `journalctl -u sshd --since today` |
+| `rpm -Va` | Shows installed files that changed since install | `rpm -Va \| grep '^..5'` (files whose content changed) |
+
+`rpm -Va` is a simple first check for unexpected changes. It's not a full intrusion detection system: config files change on purpose, and an attacker with root could change the RPM database too.
+
+## 8. Plan ahead
+
+Small signs today become big jobs later. A new project mentioned in a meeting means new users soon. "We might move to the cloud" means you should check what can and can't move. Disk usage growing a little every week means you'll be out of space on a predictable date.
+
+`df -h` today, written down, and compared with `df -h` next month, is already a forecast.
+
+## 9. Expect the unexpected
+
+Something will catch you off guard. The answer is to keep your options open:
+
+- **Backups you have actually restored.** A backup you've never tested is a hope, not a backup.
+- **Spare capacity:** free space in the volume group, a spare disk, a spare VM.
+- **RAID or similar,** so one failed disk doesn't stop the service.
+- **An undo plan for every change.** Before the AfroKernel contact app was upgraded, the old code was copied to `/root/afrokernel-contact-before-alerts/`. Undoing the change takes one `cp` and one restart.
+- **Feature switches.** New features went live switched off and were turned on by adding a setting. Removing the setting turns them off again without touching code.
+
+## What you should be able to do from memory
+
+When a server won't boot or the network is down, you may have no internet and no graphical tools. Practise these until you can do them without notes. Run them on a lab VM, never first on production.
+
+### Bring up the network by hand
+
+You've booted a rescue system and there's no DHCP server. Get online with `ip`:
+
+```bash
+ip link                                   # find the interface name, e.g. ens192
+ip link set ens192 up
+ip addr add 192.168.50.10/24 dev ens192
+ip route add default via 192.168.50.1
+echo "nameserver 1.1.1.1" > /etc/resolv.conf
+ping -c 3 192.168.50.1                    # gateway reachable?
+ping -c 3 rockylinux.org                  # DNS and internet working?
+```
+
+These settings disappear on reboot. To make them permanent on RHEL-family systems, use NetworkManager:
+
+```bash
+nmcli con mod ens192 ipv4.method manual ipv4.addresses 192.168.50.10/24 \
+  ipv4.gateway 192.168.50.1 ipv4.dns 1.1.1.1
+nmcli con up ens192
+```
+
+<Aside>
+`ifconfig` and `route` come from the old net-tools package, which is no longer installed by default. Learn `ip` first; you may meet the old commands on older systems.
+</Aside>
+
+### Back up and restore
+
+Never change a system without a fresh backup. Know at least these three:
+
+```bash
+# Archive a folder, keeping permissions, ACLs and SELinux labels
+tar --acls --xattrs --selinux -czpf /backup/etc-$(date +%F).tar.gz /etc
+
+# Copy a folder to another disk; run it again later to copy only changes
+rsync -aAXH --numeric-ids /home/ /mnt/backup/home/
+
+# Copy a whole disk, byte for byte (only when it isn't mounted)
+dd if=/dev/sdb of=/mnt/backup/sdb.img bs=4M status=progress
+```
+
+And practise the restore, for example `tar -xzpf /backup/etc-2026-12-24.tar.gz -C /tmp/restore-test`, then compare it with the original.
+
+### Reach the disks from a rescue system
+
+If the server won't boot, boot rescue media and mount its filesystems yourself:
+
+```bash
+lsblk -f                         # disks, partitions, filesystems
+mdadm --assemble --scan          # start software RAID, if used
+vgscan && vgchange -ay           # find and activate LVM volume groups
+lvs                              # list logical volumes
+mkdir -p /mnt/sysimage
+mount /dev/mapper/rl-root /mnt/sysimage
+mount /dev/sda1 /mnt/sysimage/boot      # adjust to your layout
+```
+
+To repair the installed system from inside it, add the system folders and switch into it:
+
+```bash
+for d in dev proc sys; do mount --bind /$d /mnt/sysimage/$d; done
+chroot /mnt/sysimage
+```
+
+### Change how the system boots
+
+At the GRUB menu, press **e** to edit the selected entry. Find the line starting with `linux`, add one of these at the end, then press **Ctrl+X** to boot:
+
+| Add | You get |
+| --- | --- |
+| `systemd.unit=rescue.target` | Single-user mode: a root shell with local filesystems mounted |
+| `systemd.unit=emergency.target` | The minimum: root filesystem mounted read-only, almost nothing started |
+| `rd.break` | A shell before the real root filesystem is used (needed to reset a lost root password) |
+
+Both rescue and emergency mode ask for the root password, unless it's locked.
+
+### Watch network traffic
+
+When "the network is broken," `tcpdump` usually shows you where:
+
+```bash
+tcpdump -i ens192 -nn port 53                 # DNS questions and answers
+tcpdump -i any -nn host 192.168.50.30 and port 22   # SSH to or from one host
+tcpdump -i ens192 -nn -c 200 -w capture.pcap  # save 200 packets to open later in Wireshark
+```
+
+`-nn` shows numbers instead of names, which is faster and avoids extra DNS lookups. No packets at all means traffic isn't reaching this machine. Questions with no answers means the problem is on the other side.
+
+## Practise it
+
+1. Write a timer that runs the disk check above every hour, and find its log lines with `journalctl -t diskcheck`.
+2. Add a who/when/why note to the top of one config file you changed recently.
+3. On a lab VM, remove the IP address with `nmcli`, then bring the network back by hand with `ip`.
+4. Back up `/etc` with `tar`, restore it to `/tmp/restore-test`, and compare the two with `diff -r`.
+5. Boot a lab VM into `rescue.target` from the GRUB menu, then reboot normally.
+6. Run `tcpdump` on port 53 while you run `dig rockylinux.org` in a second terminal.
