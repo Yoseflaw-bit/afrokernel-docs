@@ -33,7 +33,7 @@ When a guide here explains something, it has been built, broken and fixed in tha
 
 ## Get in touch
 
-- **YouTube:** [AfroKernel Linux Academy](https://www.youtube.com/@afrokernel)
+- **YouTube:** [AfroKernel](https://www.youtube.com/@afrokernel-linux)
 - **Questions, corrections or ideas for a guide:** [send a message](/contact/)
 
 *AfroKernel is independent. Red Hat, RHCSA and Red Hat Enterprise Linux are trademarks of Red Hat, Inc. AfroKernel is not affiliated with or endorsed by Red Hat, and never uses real exam questions.*

@@ -19,7 +19,7 @@ export default defineConfig({
       },
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/AfroKernel' },
-        { icon: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@afrokernel' },
+        { icon: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@afrokernel-linux' },
       ],
       sidebar: [
         { label: 'Linux News', link: '/news/' },
