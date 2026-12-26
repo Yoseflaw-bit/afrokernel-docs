@@ -26,6 +26,7 @@ export default defineConfig({
         { label: 'Linux & DevOps Course', collapsed: true, items: [{ autogenerate: { directory: 'course' } }] },
         { label: 'Getting Started', collapsed: true, items: [{ autogenerate: { directory: 'getting-started' } }] },
         { label: 'System Administration', collapsed: true, items: [{ autogenerate: { directory: 'sysadmin' } }] },
+        { label: 'Networking Basics', collapsed: true, items: [{ autogenerate: { directory: 'networking' } }] },
         { label: 'Troubleshooting', collapsed: true, items: [{ autogenerate: { directory: 'troubleshooting' } }] },
         { label: 'Servers & Services', collapsed: true, items: [{ autogenerate: { directory: 'services' } }] },
         { label: 'Operations', collapsed: true, items: [{ autogenerate: { directory: 'operations' } }] },
