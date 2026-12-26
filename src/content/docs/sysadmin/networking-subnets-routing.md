@@ -1,9 +1,11 @@
 ---
-title: IP addressing, subnets and routing
+title: Networking quick reference
 description: IPv4 and IPv6 addresses, subnet masks and CIDR made simple, plus routing, static routes and tracing network paths.
 sidebar:
   order: 7
 ---
+
+> **New to networking?** Start with [Networking Basics, Part 1](/networking/01-how-networks-work/). This page is the quick reference: tables, commands and a hands-on lab.
 
 ## IPv4 addresses and masks
 
